@@ -18,6 +18,9 @@ const VIEW_TYPE_ELEMENT_ATLAS = 'element-atlas-view';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const SUPPORTED_LOCALES = ['en', 'zh', 'de', 'ru', 'ja'];
 const COLOR_MODES = ['category', 'phase', 'electronegativity', 'block'];
+const QUIZ_SCOPES = ['top20', 'all118'];
+const QUIZ_DEFAULT_COUNT = 5;
+const QUIZ_CHOICE_COUNT = 4;
 const TEMP_UNITS = ['C', 'K', 'F'];
 const BLOCK_KEYS = ['s', 'p', 'd', 'f'];
 const CATEGORY_KEYS = [
@@ -323,6 +326,52 @@ const MESSAGES = {
     cmdOpenModal: 'Open periodic table popup',
     cmdMolarMass: 'Calculate molar mass',
     cmdLookupSelection: 'Look up selected element or formula',
+    cmdPractice: 'Practice element symbols',
+    btnPractice: 'Practice',
+    btnBackToTable: 'Back to table',
+    btnReturnResults: 'Quiz results',
+    quizTitle: 'Symbol practice',
+    quizSetupLead: 'Test your recall of element symbols. Pick a range to start a 5-question quiz.',
+    quizScopeLabel: 'Question range',
+    quizScopeTop20: 'Atomic numbers 1–20',
+    quizScopeTop20Desc: 'H to Ca · 5 questions',
+    quizScopeAll: 'All 118 elements',
+    quizScopeAllDesc: 'H to Og · 5 questions',
+    quizSessionNote: 'Scores stay in this session only. No notes are created automatically.',
+    quizStartBtn: 'Start 5-question quiz',
+    quizProgress: (cur, total) => `Question ${cur} / ${total}`,
+    quizRetryTag: n => `Retry #${n}`,
+    quizPrompt: name => `What is the symbol for ${name}?`,
+    quizChoicesAria: 'Answer choices',
+    quizKeyHint: 'Keys 1–4 to answer · Enter for next · Esc to exit',
+    quizCorrect: 'Correct',
+    quizIncorrect: 'Incorrect',
+    quizExplainCorrect: (sym, name, z) => `${sym} is ${name} (atomic number ${z}).`,
+    quizExplainWrong: (cs, cn, cz, tn, ts, tz) => `${cs} is ${cn} (atomic number ${cz}). ${tn} is ${ts} (atomic number ${tz}).`,
+    quizCardYourChoice: 'Your choice',
+    quizCardCorrect: 'Correct answer',
+    quizAtomicNumShort: z => `Atomic #${z}`,
+    quizNextBtn: 'Next question',
+    quizSeeResultsBtn: 'See results',
+    quizEndBtn: 'End practice',
+    quizDiscardMsg: 'End this quiz early? Your session progress will be discarded.',
+    quizContinueBtn: 'Continue',
+    quizDiscardConfirmBtn: 'Discard and exit',
+    noticeQuizDiscarded: 'Practice ended. Session progress was discarded.',
+    quizResultsTitle: 'Practice results',
+    quizInitialScoreLabel: 'Initial round',
+    quizRetryScoreLabel: n => `Retry #${n}`,
+    quizScoreRatio: (c, total) => `${c} / ${total} correct`,
+    quizPerfectMsg: 'All 5 correct! No retry needed.',
+    quizRetryClearedMsg: 'You cleared all missed elements on retry!',
+    quizMissedHeading: 'Elements to review',
+    quizReviewedHeading: 'Elements in this quiz',
+    quizYouAnswered: sym => `Answered ${sym}`,
+    quizStatusCleared: 'Cleared on retry',
+    quizStatusNeedsReview: 'Needs review',
+    quizRetryMissedBtn: n => `Retry ${n} missed`,
+    quizNewQuizBtn: 'New 5-question quiz',
+    quizViewDetailsBtn: 'View details',
     searchPlaceholder: 'Search H, Au, 79, Gold…',
     formulaPlaceholder: 'Formula e.g. C8H10N4O2, CuSO4·5H2O',
     clearBtnTitle: 'Clear',
@@ -423,6 +472,52 @@ const MESSAGES = {
     cmdOpenModal: '以弹窗打开元素周期表',
     cmdMolarMass: '计算摩尔质量',
     cmdLookupSelection: '查询选中的元素或化学式',
+    cmdPractice: '练习元素符号测验',
+    btnPractice: '练习',
+    btnBackToTable: '返回周期表',
+    btnReturnResults: '测验结果',
+    quizTitle: '元素符号练习',
+    quizSetupLead: '测试你对元素符号的记忆。选择出题范围，开始 5 题测验。',
+    quizScopeLabel: '出题范围',
+    quizScopeTop20: '原子序数 1–20',
+    quizScopeTop20Desc: '氢到钙 · 5 题',
+    quizScopeAll: '全部 118 种元素',
+    quizScopeAllDesc: '氢到鿫 · 5 题',
+    quizSessionNote: '成绩仅保留在本次会话中，不会联网或自动创建笔记。',
+    quizStartBtn: '开始 5 题测验',
+    quizProgress: (cur, total) => `第 ${cur} / ${total} 题`,
+    quizRetryTag: n => `错题重练 #${n}`,
+    quizPrompt: name => `“${name}”的元素符号是？`,
+    quizChoicesAria: '选项',
+    quizKeyHint: '按 1–4 答题 · Enter 下一题 · Esc 退出',
+    quizCorrect: '回答正确',
+    quizIncorrect: '回答错误',
+    quizExplainCorrect: (sym, name, z) => `${sym} 是${name}（原子序数 ${z}）。`,
+    quizExplainWrong: (cs, cn, cz, tn, ts, tz) => `${cs} 是${cn}（原子序数 ${cz}）。${tn}是 ${ts}（原子序数 ${tz}）。`,
+    quizCardYourChoice: '你的选择',
+    quizCardCorrect: '正确答案',
+    quizAtomicNumShort: z => `原子序数 ${z}`,
+    quizNextBtn: '下一题',
+    quizSeeResultsBtn: '查看结果',
+    quizEndBtn: '结束练习',
+    quizDiscardMsg: '确定中途结束吗？本次测验成绩不会被保存，将直接清除。',
+    quizContinueBtn: '继续答题',
+    quizDiscardConfirmBtn: '放弃并退出',
+    noticeQuizDiscarded: '已结束练习，本次成绩已清除。',
+    quizResultsTitle: '练习结果',
+    quizInitialScoreLabel: '首次成绩',
+    quizRetryScoreLabel: n => `第 ${n} 次重练`,
+    quizScoreRatio: (c, total) => `答对 ${c} / ${total} 题`,
+    quizPerfectMsg: '全部答对，无需重练。',
+    quizRetryClearedMsg: '错题已全部答对！',
+    quizMissedHeading: '需要复习的元素',
+    quizReviewedHeading: '本次测验的元素',
+    quizYouAnswered: sym => `曾选 ${sym}`,
+    quizStatusCleared: '重练已掌握',
+    quizStatusNeedsReview: '待复习',
+    quizRetryMissedBtn: n => `重练 ${n} 道错题`,
+    quizNewQuizBtn: '开始新测验',
+    quizViewDetailsBtn: '查看详情',
     searchPlaceholder: '搜索 H、Au、79、金…',
     formulaPlaceholder: '化学式 如 C8H10N4O2、CuSO4·5H2O',
     clearBtnTitle: '清除',
@@ -521,6 +616,52 @@ const MESSAGES = {
     cmdOpenModal: 'Periodensystem als Popup öffnen',
     cmdMolarMass: 'Molare Masse berechnen',
     cmdLookupSelection: 'Ausgewähltes Element oder Formel nachschlagen',
+    cmdPractice: 'Elementsymbole üben',
+    btnPractice: 'Üben',
+    btnBackToTable: 'Zur Tabelle',
+    btnReturnResults: 'Quiz-Ergebnis',
+    quizTitle: 'Symbol-Übung',
+    quizSetupLead: 'Teste dein Wissen zu Elementsymbolen. Wähle einen Bereich für 5 Fragen.',
+    quizScopeLabel: 'Fragenbereich',
+    quizScopeTop20: 'Ordnungszahl 1–20',
+    quizScopeTop20Desc: 'H bis Ca · 5 Fragen',
+    quizScopeAll: 'Alle 118 Elemente',
+    quizScopeAllDesc: 'H bis Og · 5 Fragen',
+    quizSessionNote: 'Ergebnisse bleiben nur in dieser Sitzung. Es werden keine Notizen automatisch erstellt.',
+    quizStartBtn: '5 Fragen starten',
+    quizProgress: (cur, total) => `Frage ${cur} / ${total}`,
+    quizRetryTag: n => `Wiederholung #${n}`,
+    quizPrompt: name => `Wie lautet das Symbol für ${name}?`,
+    quizChoicesAria: 'Antwortmöglichkeiten',
+    quizKeyHint: 'Tasten 1–4 zum Antworten · Enter für Weiter · Esc zum Beenden',
+    quizCorrect: 'Richtig',
+    quizIncorrect: 'Falsch',
+    quizExplainCorrect: (sym, name, z) => `${sym} ist ${name} (Ordnungszahl ${z}).`,
+    quizExplainWrong: (cs, cn, cz, tn, ts, tz) => `${cs} ist ${cn} (Ordnungszahl ${cz}). ${tn} ist ${ts} (Ordnungszahl ${tz}).`,
+    quizCardYourChoice: 'Deine Wahl',
+    quizCardCorrect: 'Richtige Antwort',
+    quizAtomicNumShort: z => `Nr. ${z}`,
+    quizNextBtn: 'Nächste Frage',
+    quizSeeResultsBtn: 'Ergebnis anzeigen',
+    quizEndBtn: 'Beenden',
+    quizDiscardMsg: 'Übung vorzeitig beenden? Der aktuelle Fortschritt wird verworfen.',
+    quizContinueBtn: 'Weiter',
+    quizDiscardConfirmBtn: 'Verwerfen & beenden',
+    noticeQuizDiscarded: 'Übung beendet. Fortschritt wurde verworfen.',
+    quizResultsTitle: 'Übungsergebnis',
+    quizInitialScoreLabel: 'Erster Durchgang',
+    quizRetryScoreLabel: n => `Wiederholung #${n}`,
+    quizScoreRatio: (c, total) => `${c} / ${total} richtig`,
+    quizPerfectMsg: 'Alle 5 richtig! Keine Wiederholung nötig.',
+    quizRetryClearedMsg: 'Alle verpassten Elemente wurden gemeistert!',
+    quizMissedHeading: 'Elemente zum Wiederholen',
+    quizReviewedHeading: 'Elemente dieser Runde',
+    quizYouAnswered: sym => `Gewählt: ${sym}`,
+    quizStatusCleared: 'In Wiederholung gelöst',
+    quizStatusNeedsReview: 'Wiederholen',
+    quizRetryMissedBtn: n => `${n} Fehler wiederholen`,
+    quizNewQuizBtn: 'Neue 5 Fragen',
+    quizViewDetailsBtn: 'Details',
     searchPlaceholder: 'Suche H, Au, 79, Gold…',
     formulaPlaceholder: 'Formel z. B. C8H10N4O2, CuSO4·5H2O',
     clearBtnTitle: 'Leeren',
@@ -619,6 +760,52 @@ const MESSAGES = {
     cmdOpenModal: 'Открыть таблицу во всплывающем окне',
     cmdMolarMass: 'Рассчитать молярную массу',
     cmdLookupSelection: 'Найти выделенный элемент или формулу',
+    cmdPractice: 'Тренировать символы элементов',
+    btnPractice: 'Практика',
+    btnBackToTable: 'К таблице',
+    btnReturnResults: 'Результаты',
+    quizTitle: 'Тренировка символов',
+    quizSetupLead: 'Проверьте знание символов элементов. Выберите диапазон для теста из 5 вопросов.',
+    quizScopeLabel: 'Диапазон вопросов',
+    quizScopeTop20: 'Номера 1–20',
+    quizScopeTop20Desc: 'От H до Ca · 5 вопросов',
+    quizScopeAll: 'Все 118 элементов',
+    quizScopeAllDesc: 'От H до Og · 5 вопросов',
+    quizSessionNote: 'Результаты хранятся только в этой сессии. Заметки автоматически не создаются.',
+    quizStartBtn: 'Начать 5 вопросов',
+    quizProgress: (cur, total) => `Вопрос ${cur} / ${total}`,
+    quizRetryTag: n => `Повтор #${n}`,
+    quizPrompt: name => `Какой символ у элемента «${name}»?`,
+    quizChoicesAria: 'Варианты ответа',
+    quizKeyHint: 'Клавиши 1–4 для ответа · Enter далее · Esc для выхода',
+    quizCorrect: 'Верно',
+    quizIncorrect: 'Неверно',
+    quizExplainCorrect: (sym, name, z) => `${sym} — это ${name} (атомный номер ${z}).`,
+    quizExplainWrong: (cs, cn, cz, tn, ts, tz) => `${cs} — это ${cn} (атомный номер ${cz}). ${tn} — это ${ts} (атомный номер ${tz}).`,
+    quizCardYourChoice: 'Ваш выбор',
+    quizCardCorrect: 'Правильный ответ',
+    quizAtomicNumShort: z => `№ ${z}`,
+    quizNextBtn: 'Следующий вопрос',
+    quizSeeResultsBtn: 'Показать результаты',
+    quizEndBtn: 'Завершить',
+    quizDiscardMsg: 'Завершить тренировку досрочно? Текущий прогресс будет сброшен.',
+    quizContinueBtn: 'Продолжить',
+    quizDiscardConfirmBtn: 'Сбросить и выйти',
+    noticeQuizDiscarded: 'Тренировка завершена. Прогресс сброшен.',
+    quizResultsTitle: 'Результаты тренировки',
+    quizInitialScoreLabel: 'Первая попытка',
+    quizRetryScoreLabel: n => `Повтор #${n}`,
+    quizScoreRatio: (c, total) => `Верно: ${c} / ${total}`,
+    quizPerfectMsg: 'Все 5 верно! Повтор не требуется.',
+    quizRetryClearedMsg: 'Все пропущенные элементы успешно повторены!',
+    quizMissedHeading: 'Элементы для повторения',
+    quizReviewedHeading: 'Элементы этой сессии',
+    quizYouAnswered: sym => `Ответ: ${sym}`,
+    quizStatusCleared: 'Исправлено',
+    quizStatusNeedsReview: 'Повторить',
+    quizRetryMissedBtn: n => `Повторить ошибки (${n})`,
+    quizNewQuizBtn: 'Новые 5 вопросов',
+    quizViewDetailsBtn: 'Подробнее',
     searchPlaceholder: 'Поиск: H, Au, 79, Золото…',
     formulaPlaceholder: 'Формула: C8H10N4O2, CuSO4·5H2O',
     clearBtnTitle: 'Очистить',
@@ -717,6 +904,52 @@ const MESSAGES = {
     cmdOpenModal: '元素周期表ポップアップを開く',
     cmdMolarMass: 'モル質量を計算する',
     cmdLookupSelection: '選択中の元素または化学式を調べる',
+    cmdPractice: '元素記号クイズを練習する',
+    btnPractice: '練習',
+    btnBackToTable: '周期表に戻る',
+    btnReturnResults: 'クイズ結果',
+    quizTitle: '元素記号の練習',
+    quizSetupLead: '元素名から記号を選ぶ4択クイズです。出題範囲を選んで5問に挑戦できます。',
+    quizScopeLabel: '出題範囲',
+    quizScopeTop20: '原子番号 1〜20',
+    quizScopeTop20Desc: '水素〜カルシウム・5問',
+    quizScopeAll: '全 118 元素',
+    quizScopeAllDesc: '水素〜オガネソン・5問',
+    quizSessionNote: '成績はこのセッション内だけで保持されます。外部通信や自動ノート作成は行いません。',
+    quizStartBtn: '5問クイズを始める',
+    quizProgress: (cur, total) => `第 ${cur} / ${total} 問`,
+    quizRetryTag: n => `再挑戦 ${n}回目`,
+    quizPrompt: name => `${name}の元素記号は？`,
+    quizChoicesAria: '選択肢',
+    quizKeyHint: '1〜4キーで回答 · Enterで次へ · Escで終了',
+    quizCorrect: '正解',
+    quizIncorrect: '不正解',
+    quizExplainCorrect: (sym, name, z) => `${sym}は${name}（原子番号${z}）です。`,
+    quizExplainWrong: (cs, cn, cz, tn, ts, tz) => `${cs}は${cn}（原子番号${cz}）。${tn}は${ts}（原子番号${tz}）です。`,
+    quizCardYourChoice: '選んだ元素',
+    quizCardCorrect: '正解',
+    quizAtomicNumShort: z => `原子番号 ${z}`,
+    quizNextBtn: '次の問題',
+    quizSeeResultsBtn: '結果を見る',
+    quizEndBtn: '終了',
+    quizDiscardMsg: '練習を途中で終了しますか？この回の成績は保存されず破棄されます。',
+    quizContinueBtn: '続ける',
+    quizDiscardConfirmBtn: '破棄して終了',
+    noticeQuizDiscarded: '練習を終了し、この回の成績を破棄しました。',
+    quizResultsTitle: '練習の結果',
+    quizInitialScoreLabel: '初回成績',
+    quizRetryScoreLabel: n => `再挑戦 ${n}回目`,
+    quizScoreRatio: (c, total) => `${c} / ${total} 問正解`,
+    quizPerfectMsg: '全問正解です。再挑戦は不要です。',
+    quizRetryClearedMsg: '間違えた元素をすべて正解しました！',
+    quizMissedHeading: '間違えた元素・復習リスト',
+    quizReviewedHeading: '出題された元素',
+    quizYouAnswered: sym => `回答: ${sym}`,
+    quizStatusCleared: '再挑戦で正解',
+    quizStatusNeedsReview: '要復習',
+    quizRetryMissedBtn: n => `間違えた ${n} 問を再挑戦`,
+    quizNewQuizBtn: '新しい5問を始める',
+    quizViewDetailsBtn: '詳細を見る',
     searchPlaceholder: '検索：H, Au, 79, 金, 水素…',
     formulaPlaceholder: '化学式 例：C8H10N4O2, CuSO4·5H2O',
     clearBtnTitle: 'クリア',
@@ -1205,12 +1438,225 @@ function getElectronegLevel(eneg) {
   return Math.round(norm * 100);
 }
 
+function shuffleArray(items, rng = Math.random) {
+  const copy = items.slice();
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+function getQuizPool(scope) {
+  return scope === 'all118' ? ELEMENTS.slice() : ELEMENTS.filter(el => el.z <= 20);
+}
+
+function buildQuizChoices(target, pool, rng = Math.random) {
+  const candidates = pool.filter(el => el.z !== target.z);
+  const firstLetter = target.symbol[0].toLowerCase();
+  const sameInitial = shuffleArray(
+    candidates.filter(el => el.symbol[0].toLowerCase() === firstLetter),
+    rng,
+  );
+  const nearOrRelated = shuffleArray(
+    candidates.filter(
+      el => el.symbol[0].toLowerCase() !== firstLetter && (
+        Math.abs(el.z - target.z) <= 2 || el.group === target.group || el.period === target.period
+      ),
+    ),
+    rng,
+  );
+  const rest = shuffleArray(
+    candidates.filter(
+      el => el.symbol[0].toLowerCase() !== firstLetter
+        && Math.abs(el.z - target.z) > 2
+        && el.group !== target.group
+        && el.period !== target.period,
+    ),
+    rng,
+  );
+
+  const picked = [target];
+  const seen = new Set([target.z]);
+  const addFrom = list => {
+    for (const el of list) {
+      if (picked.length >= QUIZ_CHOICE_COUNT) break;
+      if (seen.has(el.z)) continue;
+      seen.add(el.z);
+      picked.push(el);
+    }
+  };
+
+  // Blend plausible look-alikes (same initial symbol letter) with nearby/general distractors
+  addFrom(sameInitial.slice(0, 2));
+  addFrom(nearOrRelated);
+  addFrom(sameInitial.slice(2));
+  addFrom(rest);
+
+  return shuffleArray(picked, rng).map(el => el.z);
+}
+
+class QuizSession {
+  constructor(scope = 'top20', count = QUIZ_DEFAULT_COUNT, rng = Math.random) {
+    this.scope = QUIZ_SCOPES.includes(scope) ? scope : 'top20';
+    this.count = Math.max(1, Math.min(118, Number.parseInt(count, 10) || QUIZ_DEFAULT_COUNT));
+    this.rng = typeof rng === 'function' ? rng : Math.random;
+    this.phase = 'setup'; // 'setup' | 'question' | 'feedback' | 'summary'
+    this.roundType = 'initial'; // 'initial' | 'retry'
+    this.retryAttempt = 0;
+    this.questions = [];
+    this.index = 0;
+    this.roundAnswers = [];
+    this.lastAnswer = null;
+    this.initialResult = null;
+    this.retryResults = [];
+    this.pendingMissedZs = [];
+    this.confirmDiscard = false;
+  }
+
+  setScope(scope) {
+    if (this.phase !== 'setup') return false;
+    if (!QUIZ_SCOPES.includes(scope)) return false;
+    this.scope = scope;
+    return true;
+  }
+
+  startInitial(customTargetZs = null) {
+    const pool = getQuizPool(this.scope);
+    let targets;
+    if (Array.isArray(customTargetZs) && customTargetZs.length > 0) {
+      const seen = new Set();
+      targets = [];
+      for (const z of customTargetZs) {
+        const el = ELEMENT_BY_Z.get(z);
+        if (el && !seen.has(el.z)) {
+          seen.add(el.z);
+          targets.push(el);
+        }
+      }
+    } else {
+      const qCount = Math.min(this.count, pool.length);
+      targets = shuffleArray(pool, this.rng).slice(0, qCount);
+    }
+
+    this.questions = targets.map(target => ({
+      targetZ: target.z,
+      choiceZs: buildQuizChoices(target, pool, this.rng),
+    }));
+    this.roundType = 'initial';
+    this.retryAttempt = 0;
+    this.index = 0;
+    this.roundAnswers = [];
+    this.lastAnswer = null;
+    this.initialResult = null;
+    this.retryResults = [];
+    this.pendingMissedZs = [];
+    this.confirmDiscard = false;
+    this.phase = 'question';
+    return true;
+  }
+
+  startRetry() {
+    if (!this.canRetry()) return false;
+    const pool = getQuizPool(this.scope);
+    const targets = shuffleArray(
+      this.pendingMissedZs.map(z => ELEMENT_BY_Z.get(z)).filter(Boolean),
+      this.rng,
+    );
+    if (!targets.length) return false;
+
+    this.questions = targets.map(target => ({
+      targetZ: target.z,
+      choiceZs: buildQuizChoices(target, pool, this.rng),
+    }));
+    this.roundType = 'retry';
+    this.retryAttempt += 1;
+    this.index = 0;
+    this.roundAnswers = [];
+    this.lastAnswer = null;
+    this.confirmDiscard = false;
+    this.phase = 'question';
+    return true;
+  }
+
+  getCurrentQuestion() {
+    if (this.phase !== 'question' && this.phase !== 'feedback') return null;
+    return this.questions[this.index] || null;
+  }
+
+  submitAnswer(chosenZ) {
+    if (this.phase !== 'question') return null;
+    const q = this.questions[this.index];
+    if (!q || !q.choiceZs.includes(chosenZ)) return null;
+    const record = {
+      targetZ: q.targetZ,
+      chosenZ,
+      correct: chosenZ === q.targetZ,
+    };
+    this.roundAnswers.push(record);
+    this.lastAnswer = record;
+    this.confirmDiscard = false;
+    this.phase = 'feedback';
+    return record;
+  }
+
+  nextQuestion() {
+    if (this.phase !== 'feedback') return false;
+    this.confirmDiscard = false;
+    if (this.index + 1 < this.questions.length) {
+      this.index += 1;
+      this.lastAnswer = null;
+      this.phase = 'question';
+      return true;
+    }
+
+    const answers = this.roundAnswers.slice();
+    const correct = answers.filter(a => a.correct).length;
+    const missedZs = answers.filter(a => !a.correct).map(a => a.targetZ);
+    if (this.roundType === 'initial') {
+      this.initialResult = {
+        total: this.questions.length,
+        correct,
+        answers,
+        missedZs,
+      };
+    } else {
+      this.retryResults.push({
+        attempt: this.retryAttempt,
+        total: this.questions.length,
+        correct,
+        answers,
+        missedZs,
+      });
+    }
+    this.pendingMissedZs = missedZs;
+    this.lastAnswer = null;
+    this.phase = 'summary';
+    return true;
+  }
+
+  isInProgress() {
+    return this.phase === 'question' || this.phase === 'feedback';
+  }
+
+  canRetry() {
+    return this.phase === 'summary' && this.pendingMissedZs.length > 0;
+  }
+
+  getLatestRetryResult() {
+    return this.retryResults.length ? this.retryResults[this.retryResults.length - 1] : null;
+  }
+}
+
 class PeriodicTableBoard {
   constructor(containerEl, plugin, options = {}) {
     this.containerEl = containerEl;
     this.plugin = plugin;
     this.compact = Boolean(options.compact);
     this.onCloseRequest = options.onCloseRequest || null;
+    this.keyHandler = null;
     this.state = {
       selectedZ: options.selectedZ || 29, // Copper default — crisp d-block exception & rich data
       mode: options.mode || plugin.settings.defaultMode || 'category',
@@ -1222,7 +1668,116 @@ class PeriodicTableBoard {
       filterBlock: '',
       staticHighlight: new Set(options.highlight || []),
       focusFormula: Boolean(options.focusFormula),
+      practiceOpen: !options.compact && Boolean(options.startPractice),
+      quiz: !options.compact && options.startPractice ? new QuizSession('top20') : null,
     };
+  }
+
+  destroy() {
+    this.unbindPracticeKeys();
+  }
+
+  bindPracticeKeys() {
+    this.unbindPracticeKeys();
+    const doc = this.containerEl?.ownerDocument;
+    if (!doc || typeof doc.addEventListener !== 'function') return;
+    this.keyHandler = event => {
+      if (!this.state.practiceOpen || !this.state.quiz) return;
+      if (!this.containerEl.isConnected) {
+        this.unbindPracticeKeys();
+        return;
+      }
+      // Avoid intercepting keys if another modal overlays a tab view
+      const insideModal = Boolean(this.containerEl.closest?.('.modal'));
+      if (!insideModal && doc.querySelector?.('.modal')) return;
+      const activeTag = doc.activeElement?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      const quiz = this.state.quiz;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        if (quiz.confirmDiscard) {
+          quiz.confirmDiscard = false;
+          this.render();
+        } else {
+          this.requestExitPractice();
+        }
+        return;
+      }
+      if (quiz.confirmDiscard) return;
+
+      if (quiz.phase === 'question' && /^[1-4]$/.test(event.key)) {
+        const q = quiz.getCurrentQuestion();
+        const choiceZ = q?.choiceZs?.[Number(event.key) - 1];
+        if (choiceZ != null) {
+          event.preventDefault();
+          event.stopPropagation();
+          quiz.submitAnswer(choiceZ);
+          this.render();
+        }
+        return;
+      }
+
+      if (quiz.phase === 'feedback' && (event.key === 'Enter' || event.key === ' ')) {
+        // Avoid double-triggering when the Next button itself has focus and handles Enter/Space
+        if (doc.activeElement?.classList?.contains('ea-quiz-next-btn')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        quiz.nextQuestion();
+        this.render();
+      }
+    };
+    doc.addEventListener('keydown', this.keyHandler);
+  }
+
+  unbindPracticeKeys() {
+    if (!this.keyHandler) return;
+    const doc = this.containerEl?.ownerDocument;
+    if (doc && typeof doc.removeEventListener === 'function') {
+      doc.removeEventListener('keydown', this.keyHandler);
+    }
+    this.keyHandler = null;
+  }
+
+  openPractice(reset = false) {
+    if (this.compact) return;
+    if (reset || !this.state.quiz) {
+      this.state.quiz = new QuizSession(this.state.quiz?.scope || 'top20');
+    }
+    this.state.practiceOpen = true;
+    this.render();
+  }
+
+  requestExitPractice() {
+    const quiz = this.state.quiz;
+    if (!quiz || !quiz.isInProgress()) {
+      this.state.practiceOpen = false;
+      if (quiz && quiz.phase === 'setup') this.state.quiz = null;
+      this.render();
+      return;
+    }
+    quiz.confirmDiscard = true;
+    this.render();
+  }
+
+  discardAndExitPractice() {
+    const { t } = this.plugin.getLocaleBundle();
+    this.state.quiz = null;
+    this.state.practiceOpen = false;
+    new Notice(t.noticeQuizDiscarded);
+    this.render();
+  }
+
+  inspectElementFromQuiz(z) {
+    this.state.selectedZ = z;
+    this.state.search = '';
+    this.state.filterCategory = '';
+    this.state.filterPhase = '';
+    this.state.filterBlock = '';
+    this.state.practiceOpen = false;
+    this.render();
   }
 
   render() {
@@ -1237,6 +1792,13 @@ class PeriodicTableBoard {
     const root = this.containerEl.createDiv({
       cls: `ea-root ${this.compact ? 'is-compact' : ''}`,
     });
+
+    if (!this.compact && this.state.practiceOpen && this.state.quiz) {
+      this.bindPracticeKeys();
+      this.renderPractice(root, locale, t);
+      return;
+    }
+    this.unbindPracticeKeys();
 
     // ── Toolbar ──
     if (!this.compact) {
@@ -1327,6 +1889,25 @@ class PeriodicTableBoard {
           this.state.filterBlock = '';
           this.render();
         });
+      }
+
+      const practiceBtn = controlsWrap.createEl('button', {
+        type: 'button',
+        cls: 'ea-practice-btn',
+        attr: { title: t.quizTitle },
+      });
+      const pIcon = practiceBtn.createSpan({ cls: 'ea-btn-icon' });
+      renderIcon(pIcon, 'graduation-cap');
+      practiceBtn.createSpan({ text: t.btnPractice });
+      practiceBtn.addEventListener('click', () => this.openPractice(true));
+
+      if (this.state.quiz && this.state.quiz.phase === 'summary') {
+        const resBtn = controlsWrap.createEl('button', {
+          type: 'button',
+          cls: 'ea-practice-results-btn',
+          text: t.btnReturnResults,
+        });
+        resBtn.addEventListener('click', () => this.openPractice(false));
       }
 
       const settingsBtn = controlsWrap.createEl('button', {
@@ -1764,6 +2345,399 @@ class PeriodicTableBoard {
       });
     }
   }
+
+  renderPractice(root, locale, t) {
+    const quiz = this.state.quiz;
+    const panel = root.createDiv({ cls: 'ea-quiz' });
+
+    // Top bar
+    const head = panel.createDiv({ cls: 'ea-quiz-head' });
+    const headLeft = head.createDiv({ cls: 'ea-quiz-head-left' });
+    const titleIcon = headLeft.createSpan({ cls: 'ea-quiz-title-icon', attr: { 'aria-hidden': 'true' } });
+    renderIcon(titleIcon, 'graduation-cap');
+    headLeft.createEl('h2', {
+      cls: 'ea-quiz-title',
+      text: quiz.phase === 'summary' ? t.quizResultsTitle : t.quizTitle,
+    });
+    if (quiz.isInProgress() && quiz.roundType === 'retry') {
+      headLeft.createSpan({ cls: 'ea-quiz-retry-badge', text: t.quizRetryTag(quiz.retryAttempt) });
+    }
+
+    const exitBtn = head.createEl('button', {
+      type: 'button',
+      cls: 'ea-quiz-exit-btn',
+    });
+    const exitIcon = exitBtn.createSpan({ cls: 'ea-btn-icon', attr: { 'aria-hidden': 'true' } });
+    renderIcon(exitIcon, quiz.isInProgress() ? 'x' : 'arrow-left');
+    exitBtn.createSpan({ text: quiz.isInProgress() ? t.quizEndBtn : t.btnBackToTable });
+    exitBtn.addEventListener('click', () => this.requestExitPractice());
+
+    // Inline discard confirmation when leaving mid-quiz
+    if (quiz.confirmDiscard && quiz.isInProgress()) {
+      const warn = panel.createDiv({ cls: 'ea-quiz-discard', attr: { role: 'alert' } });
+      warn.createDiv({ cls: 'ea-quiz-discard-text', text: t.quizDiscardMsg });
+      const warnBtns = warn.createDiv({ cls: 'ea-quiz-discard-actions' });
+      const keepBtn = warnBtns.createEl('button', {
+        type: 'button',
+        cls: 'ea-quiz-btn',
+        text: t.quizContinueBtn,
+      });
+      keepBtn.addEventListener('click', () => {
+        quiz.confirmDiscard = false;
+        this.render();
+      });
+      const dropBtn = warnBtns.createEl('button', {
+        type: 'button',
+        cls: 'ea-quiz-btn is-danger',
+        text: t.quizDiscardConfirmBtn,
+      });
+      dropBtn.addEventListener('click', () => this.discardAndExitPractice());
+    }
+
+    if (quiz.phase === 'setup') {
+      this.renderQuizSetup(panel, quiz, t);
+    } else if (quiz.phase === 'question' || quiz.phase === 'feedback') {
+      this.renderQuizQuestion(panel, quiz, locale, t);
+    } else if (quiz.phase === 'summary') {
+      this.renderQuizSummary(panel, quiz, locale, t);
+    }
+  }
+
+  renderQuizSetup(panel, quiz, t) {
+    const card = panel.createDiv({ cls: 'ea-quiz-card ea-quiz-setup' });
+    card.createEl('p', { cls: 'ea-quiz-lead', text: t.quizSetupLead });
+
+    const scopeLabel = card.createDiv({ cls: 'ea-quiz-section-label', text: t.quizScopeLabel });
+    scopeLabel.setAttribute('id', 'ea-quiz-scope-label');
+
+    const scopes = card.createDiv({
+      cls: 'ea-quiz-scopes',
+      attr: { role: 'radiogroup', 'aria-labelledby': 'ea-quiz-scope-label' },
+    });
+    const options = [
+      { key: 'top20', title: t.quizScopeTop20, desc: t.quizScopeTop20Desc },
+      { key: 'all118', title: t.quizScopeAll, desc: t.quizScopeAllDesc },
+    ];
+    for (const opt of options) {
+      const selected = quiz.scope === opt.key;
+      const btn = scopes.createEl('button', {
+        type: 'button',
+        cls: `ea-quiz-scope-btn ${selected ? 'is-selected' : ''}`,
+        attr: { role: 'radio', 'aria-checked': String(selected) },
+      });
+      btn.createSpan({ cls: 'ea-quiz-scope-title', text: opt.title });
+      btn.createSpan({ cls: 'ea-quiz-scope-desc', text: opt.desc });
+      btn.addEventListener('click', () => {
+        quiz.setScope(opt.key);
+        this.render();
+      });
+    }
+
+    const startRow = card.createDiv({ cls: 'ea-quiz-setup-actions' });
+    const startBtn = startRow.createEl('button', {
+      type: 'button',
+      cls: 'ea-quiz-btn is-primary ea-quiz-start-btn',
+    });
+    const sIcon = startBtn.createSpan({ cls: 'ea-btn-icon', attr: { 'aria-hidden': 'true' } });
+    renderIcon(sIcon, 'play');
+    startBtn.createSpan({ text: t.quizStartBtn });
+    startBtn.addEventListener('click', () => {
+      quiz.startInitial();
+      this.render();
+    });
+
+    card.createEl('p', { cls: 'ea-quiz-note', text: t.quizSessionNote });
+  }
+
+  renderQuizQuestion(panel, quiz, locale, t) {
+    const q = quiz.getCurrentQuestion();
+    if (!q) return;
+    const target = ELEMENT_BY_Z.get(q.targetZ);
+    if (!target) return;
+
+    const total = quiz.questions.length;
+    const current = quiz.index + 1;
+    const answered = quiz.phase === 'feedback' && quiz.lastAnswer;
+    const targetName = target.names[locale] || target.names.en;
+
+    // Progress row
+    const progRow = panel.createDiv({ cls: 'ea-quiz-progress-row' });
+    progRow.createSpan({ cls: 'ea-quiz-progress-text', text: t.quizProgress(current, total) });
+    const track = progRow.createDiv({ cls: 'ea-quiz-progress-track' });
+    const fill = track.createDiv({ cls: 'ea-quiz-progress-fill' });
+    const pct = Math.round(((answered ? current : current - 1) / total) * 100);
+    fill.style.width = `${pct}%`;
+
+    // Prompt + 4 choices card
+    const card = panel.createDiv({ cls: 'ea-quiz-card' });
+    card.createDiv({ cls: 'ea-quiz-prompt', text: t.quizPrompt(targetName) });
+
+    const choicesEl = card.createDiv({
+      cls: 'ea-quiz-choices',
+      attr: { role: 'group', 'aria-label': t.quizChoicesAria },
+    });
+    q.choiceZs.forEach((choiceZ, idx) => {
+      const choiceEl = ELEMENT_BY_Z.get(choiceZ);
+      if (!choiceEl) return;
+      const classes = ['ea-quiz-choice'];
+      let stateIcon = null;
+      if (answered) {
+        if (choiceZ === q.targetZ) {
+          classes.push('is-correct');
+          stateIcon = 'check-circle-2';
+        } else if (choiceZ === quiz.lastAnswer.chosenZ) {
+          classes.push('is-wrong');
+          stateIcon = 'x-circle';
+        } else {
+          classes.push('is-muted');
+        }
+      }
+
+      const btn = choicesEl.createEl('button', {
+        type: 'button',
+        cls: classes.join(' '),
+        attr: {
+          'data-z': String(choiceZ),
+          'aria-label': `${idx + 1}. ${choiceEl.symbol}`,
+        },
+      });
+      if (answered) btn.disabled = true;
+
+      btn.createSpan({ cls: 'ea-quiz-key', text: String(idx + 1), attr: { 'aria-hidden': 'true' } });
+      btn.createSpan({ cls: 'ea-quiz-choice-sym', text: choiceEl.symbol });
+      if (stateIcon) {
+        const iconSpan = btn.createSpan({ cls: 'ea-quiz-choice-state', attr: { 'aria-hidden': 'true' } });
+        renderIcon(iconSpan, stateIcon);
+      }
+
+      btn.addEventListener('click', () => {
+        if (quiz.submitAnswer(choiceZ)) {
+          this.render();
+        }
+      });
+    });
+
+    if (answered) {
+      this.renderQuizFeedback(panel, quiz, target, locale, t);
+    } else {
+      panel.createDiv({ cls: 'ea-quiz-key-hint', text: t.quizKeyHint });
+    }
+  }
+
+  renderQuizFeedback(panel, quiz, target, locale, t) {
+    const ans = quiz.lastAnswer;
+    const chosen = ELEMENT_BY_Z.get(ans.chosenZ);
+    const targetName = target.names[locale] || target.names.en;
+    const chosenName = chosen ? (chosen.names[locale] || chosen.names.en) : '';
+
+    const box = panel.createDiv({
+      cls: `ea-quiz-feedback ${ans.correct ? 'is-correct' : 'is-wrong'}`,
+      attr: { role: 'status' },
+    });
+
+    const verdict = box.createDiv({ cls: 'ea-quiz-verdict' });
+    const vIcon = verdict.createSpan({ cls: 'ea-quiz-verdict-icon', attr: { 'aria-hidden': 'true' } });
+    renderIcon(vIcon, ans.correct ? 'check-circle-2' : 'x-circle');
+    verdict.createSpan({
+      cls: 'ea-quiz-verdict-label',
+      text: ans.correct ? t.quizCorrect : t.quizIncorrect,
+    });
+
+    const explainText = ans.correct
+      ? t.quizExplainCorrect(target.symbol, targetName, target.z)
+      : t.quizExplainWrong(
+        chosen ? chosen.symbol : '?',
+        chosenName,
+        chosen ? chosen.z : '?',
+        targetName,
+        target.symbol,
+        target.z,
+      );
+    box.createEl('p', { cls: 'ea-quiz-explain', text: explainText });
+
+    // Side-by-side Bohr shell diagram comparison (2 cards when wrong, 1 card when right)
+    const compare = box.createDiv({
+      cls: `ea-quiz-compare ${ans.correct ? 'is-single' : 'is-pair'}`,
+    });
+    const renderCompareCard = (el, roleLabel, roleCls) => {
+      if (!el) return;
+      const localName = el.names[locale] || el.names.en;
+      const subName = locale === 'en' ? '' : el.names.en;
+      const cCard = compare.createDiv({ cls: `ea-quiz-el-card ea-cat-${el.category} ${roleCls}` });
+      const top = cCard.createDiv({ cls: 'ea-quiz-el-top' });
+      top.createSpan({ cls: `ea-quiz-role-pill ${roleCls}`, text: roleLabel });
+      top.createSpan({ cls: 'ea-quiz-el-z', text: t.quizAtomicNumShort(el.z) });
+
+      const body = cCard.createDiv({ cls: 'ea-quiz-el-body' });
+      const bohr = body.createDiv({ cls: 'ea-quiz-bohr' });
+      buildBohrSvg(bohr, el);
+
+      const meta = body.createDiv({ cls: 'ea-quiz-el-meta' });
+      meta.createDiv({ cls: 'ea-quiz-el-sym', text: el.symbol });
+      meta.createDiv({ cls: 'ea-quiz-el-name', text: localName });
+      if (subName) meta.createDiv({ cls: 'ea-quiz-el-subname', text: subName });
+      meta.createDiv({ cls: 'ea-quiz-el-shells', text: `${t.propShells}: ${el.shells.join(' · ')}` });
+      meta.createDiv({ cls: 'ea-quiz-el-config', text: el.configShort });
+    };
+
+    if (ans.correct) {
+      renderCompareCard(target, t.quizCardCorrect, 'is-correct');
+    } else {
+      renderCompareCard(chosen, t.quizCardYourChoice, 'is-wrong');
+      renderCompareCard(target, t.quizCardCorrect, 'is-correct');
+    }
+
+    const nextRow = box.createDiv({ cls: 'ea-quiz-next-row' });
+    const isLast = quiz.index + 1 >= quiz.questions.length;
+    const nextBtn = nextRow.createEl('button', {
+      type: 'button',
+      cls: 'ea-quiz-btn is-primary ea-quiz-next-btn',
+    });
+    nextBtn.createSpan({ text: isLast ? t.quizSeeResultsBtn : t.quizNextBtn });
+    const nIcon = nextBtn.createSpan({ cls: 'ea-btn-icon', attr: { 'aria-hidden': 'true' } });
+    renderIcon(nIcon, 'arrow-right');
+    nextBtn.addEventListener('click', () => {
+      if (quiz.nextQuestion()) this.render();
+    });
+    window.setTimeout(() => {
+      if (nextBtn.isConnected) nextBtn.focus();
+    }, 0);
+  }
+
+  renderQuizSummary(panel, quiz, locale, t) {
+    const initial = quiz.initialResult;
+    if (!initial) return;
+    const latestRetry = quiz.getLatestRetryResult();
+
+    // Score cards — initial score strictly separated from retry score(s)
+    const scores = panel.createDiv({ cls: 'ea-quiz-scores' });
+    const initCard = scores.createDiv({ cls: 'ea-quiz-score-card is-initial' });
+    initCard.createSpan({ cls: 'ea-quiz-score-label', text: t.quizInitialScoreLabel });
+    initCard.createSpan({
+      cls: 'ea-quiz-score-value',
+      text: t.quizScoreRatio(initial.correct, initial.total),
+    });
+
+    for (const r of quiz.retryResults) {
+      const rCard = scores.createDiv({ cls: 'ea-quiz-score-card is-retry' });
+      rCard.createSpan({ cls: 'ea-quiz-score-label', text: t.quizRetryScoreLabel(r.attempt) });
+      rCard.createSpan({
+        cls: 'ea-quiz-score-value',
+        text: t.quizScoreRatio(r.correct, r.total),
+      });
+    }
+
+    // Status message & actions
+    if (initial.missedZs.length === 0) {
+      const perfect = panel.createDiv({ cls: 'ea-quiz-banner is-success' });
+      const icon = perfect.createSpan({ cls: 'ea-btn-icon', attr: { 'aria-hidden': 'true' } });
+      renderIcon(icon, 'check-circle-2');
+      perfect.createSpan({ text: t.quizPerfectMsg });
+    } else if (latestRetry && quiz.pendingMissedZs.length === 0) {
+      const cleared = panel.createDiv({ cls: 'ea-quiz-banner is-success' });
+      const icon = cleared.createSpan({ cls: 'ea-btn-icon', attr: { 'aria-hidden': 'true' } });
+      renderIcon(icon, 'check-circle-2');
+      cleared.createSpan({ text: t.quizRetryClearedMsg });
+    }
+
+    const actionBar = panel.createDiv({ cls: 'ea-quiz-summary-actions' });
+    if (quiz.canRetry()) {
+      const retryBtn = actionBar.createEl('button', {
+        type: 'button',
+        cls: 'ea-quiz-btn is-primary ea-quiz-retry-btn',
+      });
+      const rIcon = retryBtn.createSpan({ cls: 'ea-btn-icon', attr: { 'aria-hidden': 'true' } });
+      renderIcon(rIcon, 'rotate-ccw');
+      retryBtn.createSpan({ text: t.quizRetryMissedBtn(quiz.pendingMissedZs.length) });
+      retryBtn.addEventListener('click', () => {
+        if (quiz.startRetry()) this.render();
+      });
+    }
+
+    const newBtn = actionBar.createEl('button', {
+      type: 'button',
+      cls: `ea-quiz-btn ${quiz.canRetry() ? '' : 'is-primary'}`,
+    });
+    const nIcon = newBtn.createSpan({ cls: 'ea-btn-icon', attr: { 'aria-hidden': 'true' } });
+    renderIcon(nIcon, 'play');
+    newBtn.createSpan({ text: t.quizNewQuizBtn });
+    newBtn.addEventListener('click', () => this.openPractice(true));
+
+    const backBtn = actionBar.createEl('button', {
+      type: 'button',
+      cls: 'ea-quiz-btn',
+      text: t.btnBackToTable,
+    });
+    backBtn.addEventListener('click', () => this.requestExitPractice());
+
+    // Review list: missed elements (if any) or all elements from this quiz
+    const hasInitialMistakes = initial.missedZs.length > 0;
+    const reviewItems = hasInitialMistakes
+      ? initial.answers.filter(a => !a.correct)
+      : initial.answers;
+    const stillMissedSet = new Set(quiz.pendingMissedZs);
+
+    const listCard = panel.createDiv({ cls: 'ea-quiz-card ea-quiz-review-card' });
+    listCard.createDiv({
+      cls: 'ea-quiz-section-label',
+      text: hasInitialMistakes ? t.quizMissedHeading : t.quizReviewedHeading,
+    });
+
+    const list = listCard.createDiv({ cls: 'ea-quiz-review-list' });
+    for (const item of reviewItems) {
+      const el = ELEMENT_BY_Z.get(item.targetZ);
+      if (!el) continue;
+      const chosenEl = ELEMENT_BY_Z.get(item.chosenZ);
+      const localName = el.names[locale] || el.names.en;
+      const subName = locale === 'en' ? '' : el.names.en;
+
+      const row = list.createDiv({ cls: `ea-quiz-review-row ea-cat-${el.category}` });
+      const badge = row.createDiv({ cls: 'ea-quiz-review-badge' });
+      badge.createSpan({ cls: 'ea-quiz-review-z', text: String(el.z) });
+      badge.createSpan({ cls: 'ea-quiz-review-sym', text: el.symbol });
+
+      const info = row.createDiv({ cls: 'ea-quiz-review-info' });
+      const nameRow = info.createDiv({ cls: 'ea-quiz-review-name-row' });
+      nameRow.createSpan({ cls: 'ea-quiz-review-name', text: localName });
+      if (subName) nameRow.createSpan({ cls: 'ea-quiz-review-subname', text: subName });
+
+      const metaRow = info.createDiv({ cls: 'ea-quiz-review-meta' });
+      if (hasInitialMistakes && chosenEl) {
+        metaRow.createSpan({ cls: 'ea-quiz-review-chosen', text: t.quizYouAnswered(chosenEl.symbol) });
+        if (quiz.retryResults.length > 0) {
+          const cleared = !stillMissedSet.has(el.z);
+          metaRow.createSpan({
+            cls: `ea-quiz-review-status ${cleared ? 'is-cleared' : 'is-pending'}`,
+            text: cleared ? t.quizStatusCleared : t.quizStatusNeedsReview,
+          });
+        }
+      } else {
+        metaRow.createSpan({ cls: 'ea-quiz-review-chosen', text: el.configShort });
+      }
+
+      const btns = row.createDiv({ cls: 'ea-quiz-review-actions' });
+      const detailBtn = btns.createEl('button', {
+        type: 'button',
+        cls: 'ea-action-btn is-accent',
+      });
+      const dIcon = detailBtn.createSpan({ cls: 'ea-btn-icon', attr: { 'aria-hidden': 'true' } });
+      renderIcon(dIcon, 'search');
+      detailBtn.createSpan({ text: t.quizViewDetailsBtn });
+      detailBtn.addEventListener('click', () => this.inspectElementFromQuiz(el.z));
+
+      const noteBtn = btns.createEl('button', {
+        type: 'button',
+        cls: 'ea-action-btn is-note',
+      });
+      const ntIcon = noteBtn.createSpan({ cls: 'ea-btn-icon', attr: { 'aria-hidden': 'true' } });
+      renderIcon(ntIcon, 'file-plus-2');
+      noteBtn.createSpan({ text: t.btnOpenNote });
+      noteBtn.addEventListener('click', async () => {
+        await this.plugin.openOrCreateElementNote(el);
+        if (this.onCloseRequest) this.onCloseRequest();
+      });
+    }
+  }
 }
 
 class ElementAtlasView extends ItemView {
@@ -1796,6 +2770,13 @@ class ElementAtlasView extends ItemView {
       if (options.mode) this.board.state.mode = options.mode;
       if (options.tempK != null) this.board.state.tempK = options.tempK;
       if (options.focusFormula) this.board.state.focusFormula = true;
+      if (options.startPractice) {
+        this.board.openPractice(true);
+        return;
+      }
+      if (options.focusFormula || options.selectedZ || options.formula !== undefined) {
+        this.board.state.practiceOpen = false;
+      }
       this.board.render();
     }
   }
@@ -1808,6 +2789,7 @@ class ElementAtlasView extends ItemView {
   }
 
   async onClose() {
+    if (this.board) this.board.destroy();
     this.board = null;
     this.contentEl.empty();
   }
@@ -1818,20 +2800,23 @@ class ElementAtlasModal extends Modal {
     super(app);
     this.plugin = plugin;
     this.options = options;
+    this.board = null;
   }
 
   onOpen() {
     this.modalEl.addClass('ea-modal');
     const { t } = this.plugin.getLocaleBundle();
     this.setTitle(t.pluginTitle);
-    const board = new PeriodicTableBoard(this.contentEl, this.plugin, {
+    this.board = new PeriodicTableBoard(this.contentEl, this.plugin, {
       ...this.options,
       onCloseRequest: () => this.close(),
     });
-    board.render();
+    this.board.render();
   }
 
   onClose() {
+    if (this.board) this.board.destroy();
+    this.board = null;
     this.contentEl.empty();
   }
 }
@@ -1965,6 +2950,15 @@ class ElementAtlasPlugin extends Plugin {
       callback: () => {
         this.captureActiveEditor();
         this.activateView({ focusFormula: true });
+      },
+    });
+
+    this.addCommand({
+      id: 'practice-quiz',
+      name: t.cmdPractice,
+      callback: () => {
+        this.captureActiveEditor();
+        this.activateView({ startPractice: true });
       },
     });
 
@@ -2150,10 +3144,17 @@ ElementAtlasPlugin._internal = {
   MESSAGES,
   SUPPORTED_LOCALES,
   COLOR_MODES,
+  QUIZ_SCOPES,
+  QUIZ_DEFAULT_COUNT,
+  QUIZ_CHOICE_COUNT,
   CATEGORY_KEYS,
   ELEMENTS,
   ELEMENT_BY_SYMBOL,
   ELEMENT_BY_Z,
+  shuffleArray,
+  getQuizPool,
+  buildQuizChoices,
+  QuizSession,
   computeElectronData,
   getPhaseAtTemp,
   formatTemp,

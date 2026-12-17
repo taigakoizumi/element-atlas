@@ -1,9 +1,9 @@
 {
   "id": "element-atlas",
   "name": "Element Atlas",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAppVersion": "1.8.7",
-  "description": "Interactive 118-element periodic table with temperature phase slider, Bohr shell diagram, molar mass calculator, note embeds, and 5-language lookup.",
+  "description": "Interactive 118-element periodic table with phase slider, Bohr shell diagram, molar mass calculator, symbol quiz with review, and 5-language lookup.",
   "author": "TaigaKoizumi",
   "authorUrl": "https://github.com/taigakoizumi",
   "fundingUrl": "https://buymeacoffee.com/taigakoizumi",
